@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#061827" />
+    <meta name="description" content="Clarivo helps freelancers clarify a client request before committing to the work." />
+    <title>Clarivo — Know what’s included</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <section class="sign-in-screen" id="signInScreen" aria-labelledby="signInTitle">
+      <div class="sign-in-layout">
+        <div class="sign-in-story">
+          <a class="brand sign-in-brand" href="#top" aria-label="Clarivo">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Clarivo</span>
+          </a>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> BEFORE YOU SAY YES</p>
+          <h1>Get the scope.<br /><em>Skip the guesswork.</em></h1>
+          <p class="sign-in-subtitle">Drop in the client’s message. Spot the fuzzy bits. Show up to the quote with receipts.</p>
+          <div class="sign-in-proof"><span class="proof-check" aria-hidden="true">✓</span><span>Every finding stays tied to what the client actually said.</span></div>
+        </div>
+        <div class="sign-in-art" aria-hidden="true">
+          <span class="signin-orbit orbit-one"></span><span class="signin-orbit orbit-two"></span>
+          <span class="signin-bubble bubble-one"></span><span class="signin-bubble bubble-two"></span><span class="signin-bubble bubble-three"></span><span class="signin-bubble bubble-four"></span>
+          <span class="signin-aura"></span>
+          <img src="assets/jelly.png" alt="" class="sign-in-jelly" />
+          <div class="sign-in-jelly-label"><span class="jelly-status-light"></span><div><strong>Jelly</strong><small>Your scope companion</small></div></div>
+        </div>
+        <form class="sign-in-card surface" id="signInForm" novalidate>
+          <span class="preview-pill"><span class="status-light" aria-hidden="true"></span> PREVIEW WORKSPACE</span>
+          <p class="eyebrow small-eyebrow">WELCOME TO CLARIVO</p>
+          <h2 id="signInTitle">Sign in to your workspace</h2>
+          <p class="sign-in-card-copy">Your next brief starts here. No scope-guessing required.</p>
+          <label class="field-label" for="signInEmail">Email address</label>
+          <input class="text-input" id="signInEmail" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+          <p class="sign-in-error" id="signInError" role="alert" hidden>Enter a valid email address to continue.</p>
+          <button class="button button-primary sign-in-button" id="signInButton" type="submit"><span>Let’s get into it</span><span class="button-arrow" aria-hidden="true">→</span></button>
+          <div class="demo-note"><span class="demo-note-icon" aria-hidden="true">i</span><p><strong>Demo sign-in</strong><br />Authentication is not connected yet. Your email is only used to open this local preview; it isn’t sent to the API.</p></div>
+        </form>
+      </div>
+      <p class="sign-in-footer">CLARIVO <span>·</span> LESS GUESSWORK. MORE GREEN LIGHTS.</p>
+    </section>
+
+    <section class="app-loading-screen" id="appLoading" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <div class="app-loading-ocean" aria-hidden="true"></div>
+      <div class="app-loading-content">
+        <div class="app-loading-jelly-wrap"><span class="app-loading-glow" aria-hidden="true"></span><img src="assets/jelly.png" alt="" class="app-loading-jelly" /></div>
+        <p class="eyebrow small-eyebrow">JELLY IS GETTING THINGS READY</p>
+        <h2 id="appLoadingText">Getting your workspace ready…</h2>
+        <p>Gathering your tools. Keeping the scope clear.</p>
+        <div class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
+      <div class="dashboard-jelly-parallax" id="dashboardJelly" aria-hidden="true"><span class="dashboard-jelly-aura"></span><span class="dashboard-jelly-orbit"></span><img src="assets/jelly.png" alt="" /></div>
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand sidebar-brand" href="#top" aria-label="Clarivo dashboard">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Clarivo</span>
+        </a>
+        <p class="sidebar-label">WORKSPACE</p>
+        <nav class="sidebar-navigation" aria-label="Workspace pages">
+          <button class="side-nav-link active" type="button" data-page-target="overview" aria-current="page"><span class="side-nav-icon" aria-hidden="true">◈</span><span>Overview</span></button>
+          <button class="side-nav-link" id="sideNewAnalysis" type="button" data-start-new-review><span class="side-nav-icon plus-icon" aria-hidden="true">＋</span><span>New review</span></button>
+          <button class="side-nav-link" type="button" data-page-target="projects"><span class="side-nav-icon" aria-hidden="true">▤</span><span>Projects</span></button>
+          <button class="side-nav-link" type="button" data-page-target="settings"><span class="side-nav-icon" aria-hidden="true">⚙</span><span>Settings</span></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-bottom-card">
+          <div class="sidebar-profile-row"><span class="profile-avatar" id="sidebarProfileAvatar" aria-hidden="true">H</span><div><strong id="sidebarProfileName">Harsh</strong><small id="sidebarProfileRole">Your workspace</small></div></div>
+          <div class="sidebar-mode"><span class="status-light" aria-hidden="true"></span> Local preview</div>
+        </div>
+      </aside>
+      <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+      </header>
+
+      <main class="page-shell" id="top">
+        <section class="app-page overview-page" id="overviewPage" data-app-page="overview">
+        <section class="dashboard-welcome" aria-label="Workspace welcome">
+          <div><p class="eyebrow small-eyebrow">YOUR CLARIVO WORKSPACE</p><h2>Welcome back, <span id="dashboardName">Harsh</span></h2><p>Big ideas, less scope chaos.</p></div>
+        </section>
+        <section class="hero dashboard-title-row" aria-labelledby="page-title">
+          <div class="hero-copy-block">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> YOUR PROJECT WORKSPACE</p>
+            <h1 id="page-title">Clear scope.<br /><em>Zero guesswork.</em></h1>
+            <p class="hero-copy">Drop in the client’s first message. Clarivo pulls out what’s locked, what’s fuzzy, and what still needs a quick follow-up.</p>
+            <button class="button button-primary overview-start-button" id="overviewStartReview" type="button" data-start-new-review><span>Let’s scope it</span><span class="button-arrow" aria-hidden="true">→</span></button>
+          </div>
+          <details class="review-map surface">
+            <summary class="review-map-trigger">
+              <span class="review-map-summary-copy"><strong>Your review map</strong><small>Confirmed, unclear, and missing details</small></span>
+              <span class="map-count">3 categories</span>
+              <span class="review-map-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="review-map-body" aria-label="What the review will organize">
+              <div class="review-map-row"><span class="map-dot confirmed-dot" aria-hidden="true"></span><div><strong>Confirmed</strong><small>The client said it clearly.</small></div></div>
+              <div class="review-map-row"><span class="map-dot unclear-dot" aria-hidden="true"></span><div><strong>Unclear</strong><small>A quick follow-up can clear this up.</small></div></div>
+              <div class="review-map-row"><span class="map-dot missing-dot" aria-hidden="true"></span><div><strong>Missing</strong><small>Still waiting on these details.</small></div></div>
+              <p class="review-map-note">Each finding stays connected to the client’s original message.</p>
+            </div>
+          </details>
+        </section>
+        </section>
+
+        <section class="app-page analysis-page" id="analysisPage" data-app-page="analysis" hidden>
+          <header class="page-heading"><div><p class="eyebrow small-eyebrow">PROJECT WORKFLOW <span>/</span> 01</p><h1>New project review</h1><p>Drop in the request, untangle the fuzzy bits, and leave with a brief that’s ready to quote.</p></div><span class="page-heading-mark" aria-hidden="true">01</span></header>
+          <section class="request-launch-gate surface" id="requestLaunchGate" aria-labelledby="requestLaunchTitle">
+            <div class="request-launch-copy"><p class="eyebrow small-eyebrow">JELLY’S GOT THE FIRST PASS</p><h2 id="requestLaunchTitle">Drop the client’s message</h2><p>We’ll sort what’s clear, what’s fuzzy, and what needs one more question.</p></div>
+            <button class="jelly-open-button" id="jellyRequestButton" type="button" aria-label="Ask Jelly to open the client request form">
+              <span class="jelly-open-image"><img src="assets/jelly.png" alt="" /></span>
+              <span class="jelly-open-copy"><strong>Let’s get into it</strong><small>Open the client request</small></span>
+              <span class="jelly-open-arrow" aria-hidden="true">→</span>
+            </button>
+          </section>
+          <section class="request-open-loading surface" id="requestOpenLoading" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <span class="request-loading-jelly"><img src="assets/jelly.png" alt="" /></span>
+            <div><p class="eyebrow small-eyebrow">JELLY IS ON IT</p><h2>Getting your request ready…</h2><p>One sec. Your workspace is loading.</p><span class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
+          </section>
+      <section class="workspace" id="requestWorkspace" aria-label="Clarify a client request" hidden>
+        <form class="request-card surface" id="analysisForm" novalidate>
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow small-eyebrow">01 <span>/</span> ORIGINAL REQUEST</p>
+              <h2>What’s the client asking for?</h2>
+            </div>
+            <span class="source-lock"><span aria-hidden="true">↗</span> Original message stays intact</span>
+          </div>
+
+          <div class="project-details-grid" aria-label="Project details">
+            <label class="project-detail-field"><span>Project title</span><input class="text-input" id="projectTitle" type="text" maxlength="80" placeholder="e.g. Brand website refresh" /></label>
+            <label class="project-detail-field"><span>Client</span><input class="text-input" id="clientName" type="text" maxlength="80" placeholder="Client or company" /></label>
+            <label class="project-detail-field"><span>Target date</span><input class="text-input" id="projectDeadline" type="date" /></label>
+            <label class="project-detail-field"><span>Budget estimate</span><input class="text-input" id="projectBudget" type="text" maxlength="40" placeholder="e.g. $2,500" /></label>
+          </div>
+          <div class="message-label-row">
+            <label class="field-label" for="clientMessage">Drop the client message</label>
+            <label class="template-picker"><span>Need a starting point?</span><select class="text-input" id="requestTemplate"><option value="">Pick a template…</option><option value="website">Website project</option><option value="branding">Brand identity</option><option value="writing">Writing project</option><option value="social">Social campaign</option></select></label>
+          </div>
+          <textarea id="clientMessage" name="client_message" rows="8" placeholder="Paste their message here…" spellcheck="true" required></textarea>
+          <div class="input-meta">
+            <div class="request-shortcuts"><button class="text-button" id="loadExample" type="button">Need inspo? Try a sample <span aria-hidden="true">↗</span></button><button class="text-button" id="saveProjectDraftButton" type="button">Save this draft <span aria-hidden="true">↓</span></button></div>
+            <span id="characterCount" class="character-count">0 characters</span>
+          </div>
+          <p class="project-save-feedback" id="projectSaveFeedback" aria-live="polite" role="status"></p>
+
+          <div class="form-bottom">
+            <p class="privacy-note"><span aria-hidden="true">◎</span> Your original text is kept visible throughout the review.</p>
+            <button class="button button-primary" id="analyzeButton" type="submit">
+              <span>Make this make sense</span><span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="field-error" id="validationMessage" role="alert" hidden></p>
+        </form>
+
+        <aside class="review-guide surface" aria-label="Workspace overview">
+          <div class="review-guide-heading"><span class="guide-icon" aria-hidden="true">✧</span><div><p class="eyebrow small-eyebrow">THE QUICK SCOPE CHECK</p><h2>Get the details straight<br />before the quote.</h2></div><span class="guide-duration">3 STEPS</span></div>
+          <section class="next-action-card" aria-live="polite"><span class="next-action-icon" aria-hidden="true">↗</span><div><p class="next-action-label">NEXT BEST STEP</p><h3 id="nextActionTitle">Start with the client’s message</h3><p id="nextActionText">Add the request and Clarivo will point out what to confirm next.</p></div></section>
+          <p class="guide-footer"><span class="tiny-glow" aria-hidden="true"></span> Saved projects stay in this browser.</p>
+        </aside>
+      </section>
+
+      <section class="loading-panel surface" id="loadingState" aria-live="polite" aria-atomic="true" hidden>
+        <div class="jelly-stage"><span class="jelly-glow" aria-hidden="true"></span><img src="assets/jelly.png" alt="Jelly, Clarivo’s softly glowing jellyfish assistant" class="jelly-image" /></div>
+        <div class="loading-copy"><p class="eyebrow small-eyebrow">JELLY IS ON IT</p><h2 id="loadingText">Jelly is sorting the details…</h2><p>Keeping every callout tied to what the client actually said.</p><div class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></div></div>
+      </section>
+
+      <section class="error-panel surface" id="errorState" role="alert" hidden>
+        <span class="error-symbol" aria-hidden="true">!</span>
+        <div><p class="eyebrow small-eyebrow">ANALYSIS DIDN’T FINISH</p><h2 id="errorTitle">We couldn’t reach the analysis service</h2><p id="errorMessage">Check that the Clarivo backend is running, then try again.</p></div>
+        <button class="button button-secondary" id="retryButton" type="button">Try again <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <section class="results-section" id="results" aria-labelledby="resultsTitle" hidden>
+        <div class="project-summary-bar"><div><p class="eyebrow small-eyebrow">CURRENT PROJECT</p><h2 id="resultsProjectTitle">Untitled project</h2><p id="resultsProjectMeta">Client details can be added above.</p></div><span class="saved-indicator" id="savedIndicator"><span class="status-light" aria-hidden="true"></span> Saved in this browser</span></div>
+        <div class="results-heading">
+          <div><p class="eyebrow small-eyebrow">02 <span>/</span> ANALYSIS</p><h2 id="resultsTitle">Your request, made clearer</h2></div>
+          <div class="readiness-card" id="readinessCard" data-status="">
+            <span class="readiness-orb" aria-hidden="true"></span>
+            <div><p class="readiness-caption">PROJECT READINESS</p><strong id="readinessStatus">—</strong><p id="readinessReason"></p></div>
+          </div>
+        </div>
+        <section class="progress-card surface" aria-labelledby="progressTitle">
+          <div class="progress-card-copy"><div><p class="eyebrow small-eyebrow">REVIEW COVERAGE</p><h3 id="progressTitle">Clarification progress</h3></div><strong id="progressLabel">Waiting for analysis</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Confirmed review coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div>
+          <p id="progressSummary">Run an analysis to see how many details are confirmed and how many still need attention.</p>
+        </section>
+
+        <details class="source-accordion surface" open>
+          <summary><span><span class="source-icon" aria-hidden="true">“</span> Original client message</span><span class="summary-hint">SOURCE</span></summary>
+          <blockquote id="sourceMessage"></blockquote>
+          <p class="source-evidence-feedback" id="sourceEvidenceFeedback" aria-live="polite"></p>
+        </details>
+
+        <div class="classification-grid">
+          <article class="classification-card surface confirmed-card">
+            <header class="classification-heading"><span class="classification-symbol" aria-hidden="true">✓</span><div><p class="status-kicker">CONFIRMED</p><h3>Clearly stated</h3></div><span class="item-count" id="confirmedCount">0</span></header>
+            <ul class="requirement-list" id="confirmedList"></ul>
+            <p class="empty-list" id="confirmedEmpty" hidden>No confirmed details were returned.</p>
+          </article>
+          <article class="classification-card surface unclear-card">
+            <header class="classification-heading"><span class="classification-symbol" aria-hidden="true">?</span><div><p class="status-kicker">UNCLEAR</p><h3>Needs a question</h3></div><span class="item-count" id="unclearCount">0</span></header>
+            <ul class="requirement-list" id="unclearList"></ul>
+            <p class="empty-list" id="unclearEmpty" hidden>No unclear details were returned.</p>
+          </article>
+          <article class="classification-card surface missing-card">
+            <header class="classification-heading"><span class="classification-symbol" aria-hidden="true">—</span><div><p class="status-kicker">MISSING</p><h3>Not mentioned yet</h3></div><span class="item-count" id="missingCount">0</span></header>
+            <ul class="requirement-list" id="missingList"></ul>
+            <p class="empty-list" id="missingEmpty" hidden>No missing details were returned.</p>
+          </article>
+        </div>
+
+        <div class="support-grid">
+          <section class="support-card surface" aria-labelledby="questionsTitle">
+            <div class="support-heading"><div><p class="eyebrow small-eyebrow">NEXT CONVERSATION</p><h3 id="questionsTitle">Questions to ask</h3></div><button class="button button-secondary copy-questions-button" id="copyQuestionsButton" type="button" aria-label="Copy questions in a client-ready message" disabled>Copy questions <span aria-hidden="true">↗</span></button></div>
+            <ol class="questions-list" id="questionsList"></ol>
+            <p class="empty-list" id="questionsEmpty" hidden>No clarification questions were returned.</p>
+            <p class="copy-feedback" id="questionsFeedback" aria-live="polite" role="status"></p>
+          </section>
+          <section class="support-card surface" aria-labelledby="deliverablesTitle">
+            <div class="support-heading"><div><p class="eyebrow small-eyebrow">SCOPE CHECK</p><h3 id="deliverablesTitle">Deliverables checklist</h3></div><span class="support-mark amber-mark" aria-hidden="true">□</span></div>
+            <ul class="deliverables-list" id="deliverablesList"></ul>
+            <p class="empty-list" id="deliverablesEmpty" hidden>No deliverables were returned.</p>
+            <p class="checklist-note">Checklist changes are saved with this project on this device.</p>
+          </section>
+        </div>
+
+        <section class="brief-panel surface" aria-labelledby="briefTitle">
+          <div class="brief-heading">
+            <div><p class="eyebrow small-eyebrow">03 <span>/</span> YOUR WORKING COPY</p><h2 id="briefTitle">Draft project brief</h2><p class="brief-intro">Edit the draft as you clarify the work. Nothing here is a client-approved commitment yet.</p></div>
+            <div class="brief-actions"><button class="button button-secondary" id="exportBriefButton" type="button"><span>Export PDF</span><span aria-hidden="true">↓</span></button><button class="button button-primary copy-button" id="copyBriefButton" type="button"><span>Copy final brief</span><span class="button-arrow" aria-hidden="true">↗</span></button></div>
+          </div>
+          <div class="brief-fields">
+            <label class="brief-field overview-field"><span>Project overview</span><textarea id="briefOverview" rows="3" placeholder="Overview from the analysis"></textarea></label>
+            <label class="brief-field"><span>Scope</span><small>One item per line</small><textarea id="briefScope" rows="5" placeholder="Scope items from the analysis"></textarea></label>
+            <label class="brief-field"><span>Pending decisions</span><small>One item per line</small><textarea id="briefPending" rows="5" placeholder="Details still to agree"></textarea></label>
+          </div>
+          <p class="copy-feedback" id="copyFeedback" aria-live="polite" role="status"></p>
+        </section>
+      </section>
+        </section>
+
+        <section class="app-page projects-page" id="projectsPage" data-app-page="projects" hidden>
+          <header class="page-heading"><div><p class="eyebrow small-eyebrow">YOUR WORKSPACE <span>/</span> LIBRARY</p><h1>Projects</h1><p>Your drafts and reviews, all in one place. Pick up where you left off.</p></div><button class="button button-primary" type="button" data-start-new-review><span>New project</span><span class="button-arrow" aria-hidden="true">＋</span></button></header>
+          <section class="projects-library surface" aria-labelledby="recentProjectsTitle"><div class="projects-library-heading"><div><p class="eyebrow small-eyebrow">SAVED ON THIS DEVICE</p><h2 id="recentProjectsTitle">Recent projects</h2><p>Drafts and reviews are stored locally in this browser.</p></div><span class="recent-count" id="recentProjectCount">0 saved</span></div><ul class="recent-projects-list" id="recentProjectsList"><li class="recent-empty" id="recentProjectsEmpty">Save a project draft or analyze a request to see it here.</li></ul></section>
+        </section>
+
+        <section class="app-page settings-page" id="settingsPage" data-app-page="settings" hidden>
+          <header class="page-heading"><div><p class="eyebrow small-eyebrow">YOUR WORKSPACE <span>/</span> PREFERENCES</p><h1>Settings</h1><p>Pick your vibe, tune Jelly, and make this workspace feel like yours.</p></div></header>
+          <div class="settings-page-layout">
+            <section class="settings-page-card palette-library surface"><div class="settings-page-heading"><span class="settings-page-icon" aria-hidden="true">◒</span><div><p class="eyebrow small-eyebrow">BACKGROUND PALETTES</p><h2>Choose your atmosphere</h2><p>Pick a mood and preview it across every page. Switch whenever.</p></div><span class="palette-count">12 palettes</span></div>
+              <fieldset class="theme-fieldset"><legend class="visually-hidden">Choose a background palette</legend><div class="theme-options">
+                <label class="theme-option"><input type="radio" name="theme" value="deep-ocean" /><span class="theme-swatch swatch-deep" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Deep Ocean</strong><small>Classic Clarivo blue</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="blue-lagoon" /><span class="theme-swatch swatch-lagoon" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Blue Lagoon</strong><small>Clear turquoise water</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="moonlit-tide" /><span class="theme-swatch swatch-moonlit" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Moonlit Tide</strong><small>Cool blue and silver</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="sage-aurora" /><span class="theme-swatch swatch-sage" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Sage Aurora</strong><small>Soft fern, pearl, lilac</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="rosewood-dusk" /><span class="theme-swatch swatch-rosewood" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Rosewood Dusk</strong><small>Plum, dusty rose, blush</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="eucalyptus-mist" /><span class="theme-swatch swatch-eucalyptus" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Eucalyptus Mist</strong><small>Quiet green and pale mint</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="lavender-fog" /><span class="theme-swatch swatch-lavender" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Lavender Fog</strong><small>Slate, lilac, soft pearl</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="amber-hearth" /><span class="theme-swatch swatch-amber" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Amber Hearth</strong><small>Warm cocoa and honey</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="terracotta-evening" /><span class="theme-swatch swatch-terracotta" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Terracotta Evening</strong><small>Clay, peach, warm dusk</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="plum-garden" /><span class="theme-swatch swatch-plum" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Plum Garden</strong><small>Deep plum with soft sage</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="paper-white" /><span class="theme-swatch swatch-paper" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>Paper White</strong><small>Bright, calm, easy on the eyes</small></span></label>
+                <label class="theme-option"><input type="radio" name="theme" value="true-dark" /><span class="theme-swatch swatch-true-dark" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>True Dark</strong><small>Graphite, ink, soft silver</small></span></label>
+              </div></fieldset>
+              <p class="settings-feedback" id="appearanceFeedback" aria-live="polite"></p>
+            </section>
+            <div class="settings-secondary-grid">
+              <section class="settings-page-card jelly-settings-page-card surface"><div class="settings-page-heading"><span class="mini-jelly-orb" aria-hidden="true">✦</span><div><p class="eyebrow small-eyebrow">YOUR COMPANION</p><h2>Jelly’s look & motion</h2><p>Set a vibe that feels right while you work.</p></div></div>
+                <label class="settings-field" for="jellyMotion"><span>Movement</span><select class="text-input" id="jellyMotion"><option value="calm">Calm drift</option><option value="lively">Curious float</option></select></label>
+                <label class="range-field" for="jellySize"><span>Jelly size <output id="jellySizeValue">100%</output></span><input id="jellySize" type="range" min="80" max="120" step="10" value="100" /></label>
+                <label class="range-field" for="jellyGlow"><span>Glow <output id="jellyGlowValue">Balanced</output></span><input id="jellyGlow" type="range" min="20" max="80" step="15" value="50" /></label>
+                <p class="settings-helper">Motion also respects your device’s reduced-motion setting. Preferences are saved on this device.</p>
+              </section>
+              <section class="settings-page-card profile-settings-card surface"><div class="profile-page-heading"><span class="profile-page-avatar" id="profilePageAvatar">H</span><div><p class="eyebrow small-eyebrow">WORKSPACE PROFILE</p><h2>Your details</h2><p>Saved only in this browser preview.</p></div></div>
+                <form id="profileForm" class="profile-page-form">
+                  <label class="settings-field" for="profileNameInput"><span>Display name</span><input class="text-input" id="profileNameInput" type="text" maxlength="48" autocomplete="name" placeholder="Your name" required /></label>
+                  <label class="settings-field" for="profileRoleInput"><span>What kind of work do you do?</span><input class="text-input" id="profileRoleInput" type="text" maxlength="72" placeholder="For example, freelance designer" /></label>
+                  <div class="settings-actions"><span class="settings-feedback" id="profileFeedback" aria-live="polite"></span><button class="button button-primary" type="submit">Save profile <span aria-hidden="true">✓</span></button></div>
+                </form>
+                <div class="profile-sign-out"><div><strong>Sign out of this preview</strong><small>Your saved projects stay on this device.</small></div><button class="sign-out-button" id="signOutButton" type="button">Sign out <span aria-hidden="true">↗</span></button></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+      <footer class="footer"><span>CLARIVO</span><span>Clear scope. No weird surprises.</span></footer>
+    </main>
+      </div>
+    </div>
+  </body>
+</html>
