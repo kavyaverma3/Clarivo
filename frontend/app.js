@@ -3,6 +3,8 @@
 
   // Override this value at deployment time if the API is hosted elsewhere.
   const API_BASE_URL = window.CLARIVO_API_BASE_URL || "http://127.0.0.1:8000";
+  // The backend's local model can take up to 300 seconds; leave a small buffer.
+  const ANALYSIS_TIMEOUT_MS = 310_000;
   const SAMPLE_REQUEST = "Build me a modern website for my business quickly.";
   const PROJECTS_KEY = "clarivo.projects";
   const PROJECT_META_KEY = "clarivo.project-draft";
@@ -90,7 +92,18 @@
     if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function cancelAnalysis() {
+    const pendingAnalysis = analysisController;
+    analysisController = null;
+    pendingAnalysis?.abort();
+    loadingState.hidden = true;
+    document.body.classList.remove("is-analyzing");
+    setBusy(false);
+  }
+
   function startNewReview() {
+    cancelAnalysis();
+    window.clearTimeout(projectSaveTimer);
     if (requestOpenTimer !== null) window.clearTimeout(requestOpenTimer);
     requestOpenTimer = null;
     activeProjectId = null;
@@ -104,6 +117,8 @@
     errorState.hidden = true;
     validationMessage.hidden = true;
     loadingState.hidden = true;
+    document.body.classList.remove("is-analyzing");
+    setBusy(false);
     results.hidden = true;
     document.querySelector("#requestLaunchGate").hidden = false;
     document.querySelector("#requestOpenLoading").hidden = true;
@@ -264,10 +279,14 @@
 
   function setBusy(isBusy) {
     analyzeButton.disabled = isBusy;
+    messageField.readOnly = isBusy;
+    document.querySelector("#requestTemplate").disabled = isBusy;
+    document.querySelector("#loadExample").disabled = isBusy;
     analyzeButton.querySelector("span:first-child").textContent = isBusy ? "Jelly is on it…" : "Make this make sense";
   }
 
-  function showFailure(message) {
+  function showFailure(message, title = "We couldn’t reach the analysis service") {
+    document.querySelector("#errorTitle").textContent = title;
     errorMessage.textContent = message;
     errorState.hidden = false;
     errorState.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -312,6 +331,17 @@
     });
   }
 
+  function uniqueQuestions(questions) {
+    const seen = new Set();
+    return listOrEmpty(questions).filter((item) => {
+      const question = typeof item?.question === "string" ? item.question.trim() : "";
+      const key = question.replace(/\s+/g, " ").toLocaleLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
   function highlightEvidence(evidence) {
     const source = lastAnalysisSource;
     const sourceMessage = document.querySelector("#sourceMessage");
@@ -342,7 +372,7 @@
     const list = document.querySelector("#questionsList");
     const empty = document.querySelector("#questionsEmpty");
     list.replaceChildren();
-    const items = listOrEmpty(questions);
+    const items = uniqueQuestions(questions);
     empty.hidden = items.length > 0;
 
     items.forEach((item, index) => {
@@ -406,8 +436,9 @@
     const percent = total ? Math.round((confirmed / total) * 100) : 0;
     const track = document.querySelector(".progress-track");
     document.querySelector("#progressFill").style.width = `${percent}%`;
-    track.setAttribute("aria-valuenow", String(percent));
-    document.querySelector("#progressLabel").textContent = total ? `${percent}% confirmed` : "No details returned";
+    track.setAttribute("aria-valuemax", String(total || 1));
+    track.setAttribute("aria-valuenow", String(confirmed));
+    document.querySelector("#progressLabel").textContent = total ? `${confirmed} of ${total} details confirmed` : "No details returned";
     document.querySelector("#progressSummary").textContent = total
       ? `${confirmed} of ${total} details are confirmed. ${unclear + missing} still need a question or a decision.`
       : "The analysis returned no classified details. Review the brief and ask for more context.";
@@ -475,9 +506,9 @@
   }
 
   function saveDraftProject() {
-    const source = messageField.value.trim();
+    const source = messageField.value;
     const meta = currentProjectMeta();
-    if (!source && !meta.title && !meta.client) {
+    if (!source.trim() && !meta.title && !meta.client) {
       document.querySelector("#projectSaveFeedback").textContent = "Add a project title, client, or request before saving a draft.";
       return;
     }
@@ -513,6 +544,13 @@
   function openSavedProject(projectId) {
     const project = readProjects().find((item) => item.id === projectId);
     if (!project) return;
+    cancelAnalysis();
+    window.clearTimeout(projectSaveTimer);
+    if (requestOpenTimer !== null) window.clearTimeout(requestOpenTimer);
+    requestOpenTimer = null;
+    document.querySelector("#requestLaunchGate").hidden = true;
+    document.querySelector("#requestOpenLoading").hidden = true;
+    document.querySelector("#requestWorkspace").hidden = false;
     activeProjectId = project.id;
     setProjectMeta(project);
     messageField.value = project.source || "";
@@ -545,6 +583,37 @@
     const analysis = payload?.analysis;
     if (!analysis || typeof analysis !== "object") {
       throw new Error("The API response is missing the analysis object described in the contract.");
+    }
+
+    const requiredLists = ["confirmed", "unclear", "missing", "questions", "deliverables"];
+    const invalidList = requiredLists.find((field) => !Array.isArray(analysis[field]));
+    if (invalidList) {
+      throw new Error(`The analysis response is missing a valid “${invalidList}” list. Please retry or check the API response.`);
+    }
+    if (!analysis.readiness || typeof analysis.readiness !== "object" || Array.isArray(analysis.readiness)) {
+      throw new Error("The analysis response is missing its readiness status. Please retry or check the API response.");
+    }
+    if (!analysis.draft_brief || typeof analysis.draft_brief !== "object" || Array.isArray(analysis.draft_brief)) {
+      throw new Error("The analysis response is missing the editable project brief. Please retry or check the API response.");
+    }
+    if (
+      typeof analysis.draft_brief.project_overview !== "string"
+      || !Array.isArray(analysis.draft_brief.scope)
+      || !analysis.draft_brief.scope.every((item) => typeof item === "string")
+      || !Array.isArray(analysis.draft_brief.pending_decisions)
+      || !analysis.draft_brief.pending_decisions.every((item) => typeof item === "string")
+    ) {
+      throw new Error("The analysis response has an invalid project brief. Please retry or check the API response.");
+    }
+
+    for (const section of ["confirmed", "unclear"]) {
+      const unsupportedItem = analysis[section].find((item) => (
+        !item || typeof item.requirement !== "string" || !item.requirement.trim()
+        || typeof item.evidence !== "string" || !item.evidence || !source.includes(item.evidence)
+      ));
+      if (unsupportedItem) {
+        throw new Error("The analysis returned a requirement without exact evidence from the client message. Please retry before using this brief.");
+      }
     }
 
     lastAnalysisPayload = payload;
@@ -634,7 +703,7 @@
   }
 
   async function copyClientQuestions() {
-    const questions = listOrEmpty(lastAnalysisPayload?.analysis?.questions);
+    const questions = uniqueQuestions(lastAnalysisPayload?.analysis?.questions);
     if (!questions.length) return;
     const greeting = clientNameField.value.trim() ? `Hi ${clientNameField.value.trim()},` : "Hi,";
     const lines = [greeting, "", "Before I confirm the scope and quote, could you please clarify:", ""];
@@ -671,6 +740,12 @@
     }, 2200);
     const controller = new AbortController();
     analysisController = controller;
+    let timedOut = false;
+    const timeoutTimer = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, ANALYSIS_TIMEOUT_MS);
+    let responseReceived = false;
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/analyze`, {
@@ -679,6 +754,7 @@
         body: JSON.stringify({ client_message: originalMessage }),
         signal: controller.signal,
       });
+      responseReceived = true;
 
       let payload;
       try {
@@ -688,28 +764,48 @@
       }
 
       if (!response.ok || payload?.status !== "success") {
-        throw new Error(payload?.message || `The analysis service returned HTTP ${response.status}.`);
+        throw new Error(payload?.message || (typeof payload?.detail === "string" ? payload.detail : "") || `The analysis service returned HTTP ${response.status}.`);
       }
       renderResults(payload, originalMessage);
       saveCurrentProject();
     } catch (error) {
-      if (error?.name === "AbortError") return;
-      const message = error instanceof TypeError
-        ? "Could not connect to the analysis service. Check that FastAPI is running and that CORS allows this frontend."
-        : (error.message || "The request could not be completed. Please try again.");
-      showFailure(message);
+      if (analysisController !== controller) return;
+      if (error?.name === "AbortError") {
+        if (timedOut) showFailure("The analysis took too long to respond. Check that the backend and local AI model are running, then try again.", "Analysis timed out");
+        return;
+      }
+      if (error instanceof TypeError && !responseReceived) {
+        showFailure("Could not connect to the analysis service. Check that FastAPI is running and that CORS allows this frontend.");
+      } else {
+        showFailure(error.message || "The request could not be completed. Please try again.", "Analysis didn’t finish");
+      }
     } finally {
       window.clearInterval(phraseTimer);
-      loadingState.hidden = true;
-      document.body.classList.remove("is-analyzing");
-      setBusy(false);
-      if (analysisController === controller) analysisController = null;
+      window.clearTimeout(timeoutTimer);
+      if (analysisController === controller) {
+        loadingState.hidden = true;
+        document.body.classList.remove("is-analyzing");
+        setBusy(false);
+        analysisController = null;
+      }
     }
   });
 
   messageField.addEventListener("input", () => {
     updateCharacterCount();
     validationMessage.hidden = true;
+    if (lastAnalysisPayload && messageField.value !== lastAnalysisSource) {
+      lastAnalysisPayload = null;
+      lastAnalysisSource = "";
+      activeProjectId = null;
+      results.hidden = true;
+      document.querySelector("#savedIndicator").classList.remove("is-saved");
+      document.querySelector("#copyFeedback").textContent = "";
+      document.querySelector("#questionsFeedback").textContent = "";
+      document.querySelector("#copyQuestionsButton").disabled = true;
+      validationMessage.textContent = "The client message changed. Analyze it again to refresh the review.";
+      validationMessage.hidden = false;
+    }
   });
 
   document.querySelector("#loadExample").addEventListener("click", () => {
@@ -820,8 +916,8 @@
   document.querySelector("#signOutButton").addEventListener("click", () => {
     if (requestOpenTimer !== null) window.clearTimeout(requestOpenTimer);
     requestOpenTimer = null;
-    analysisController?.abort();
-    analysisController = null;
+    cancelAnalysis();
+    window.clearTimeout(projectSaveTimer);
     try { sessionStorage.removeItem("clarivo.demo-session"); } catch { /* The local preview can still return to sign-in. */ }
     showAppPage("overview", { scroll: false });
     appShell.hidden = true;
