@@ -2,202 +2,157 @@
 import json
 
 
-def build_analysis_prompt(client_message: str) -> str:
-    example_message = "I need a simple mobile app for my gym soon."
+EXAMPLE_MESSAGE = "Please design a neat brochure for my nursery soon."
 
-    example_output = {
-        "confirmed": [
-            {
-                "requirement": "Mobile app development",
-                "evidence": "mobile app"
-            },
-            {
-                "requirement": "Simple design",
-                "evidence": "simple"
-            }
-        ],
-        "unclear": [
-            {
-                "requirement": "Deadline",
-                "evidence": "soon",
-                "issue": "No specific completion date is provided."
-            }
-        ],
-        "missing": [
-            {
-                "requirement": "App purpose",
-                "reason": "The client has not explained what the app should do."
-            },
-            {
-                "requirement": "Core features",
-                "reason": "The requested app features are not specified."
-            },
-            {
-                "requirement": "Budget",
-                "reason": "No budget is mentioned."
-            }
-        ],
-        "questions": [
-            {
-                "question": "When do you need the app completed?",
-                "priority": "high",
-                "related_requirement": "Deadline"
-            },
-            {
-                "question": "What should the app help your gym accomplish?",
-                "priority": "high",
-                "related_requirement": "App purpose"
-            },
-            {
-                "question": "Which features should the app include?",
-                "priority": "high",
-                "related_requirement": "Core features"
-            },
-            {
-                "question": "Do you have a budget range in mind?",
-                "priority": "medium",
-                "related_requirement": "Budget"
-            }
-        ],
-        "deliverables": [
-            {
-                "item": "Mobile app",
-                "status": "needs_clarification"
-            }
-        ],
-        "readiness": {
-            "status": "clarification_required",
-            "reason": "The app purpose, features, budget and deadline need clarification."
-        },
-        "draft_brief": {
-            "project_overview": "A simple mobile app for the client's gym.",
-            "scope": [
-                "Mobile app development",
-                "Simple design"
-            ],
-            "pending_decisions": [
-                "App purpose",
-                "Core features",
-                "Budget",
-                "Deadline"
-            ]
+EXAMPLE_OUTPUT = {
+    "confirmed": [
+        {
+            "requirement": "Neat brochure design",
+            "evidence": "design a neat brochure"
         }
+    ],
+    "unclear": [
+        {
+            "requirement": "Deadline",
+            "evidence": "soon",
+            "issue": "No specific completion date or timeframe is provided."
+        }
+    ],
+    "missing": [
+        {
+            "requirement": "Brochure content",
+            "reason": "The information to include in the brochure has not been specified."
+        }
+    ],
+    "questions": [
+        {
+            "question": "By what date do you need the brochure completed?",
+            "priority": "high",
+            "related_requirement": "Deadline"
+        },
+        {
+            "question": "What information should the brochure contain?",
+            "priority": "high",
+            "related_requirement": "Brochure content"
+        }
+    ],
+    "deliverables": [
+        {
+            "item": "Brochure",
+            "status": "confirmed"
+        }
+    ],
+    "readiness": {
+        "status": "clarification_required",
+        "reason": "The deadline and content need clarification."
+    },
+    "draft_brief": {
+        "project_overview": "Design a neat brochure for the client's nursery.",
+        "scope": ["Neat brochure design"],
+        "pending_decisions": ["Deadline", "Brochure content"]
     }
+}
 
-    return f"""
-You are Clarivo, a strict project requirement analysis engine.
 
-YOUR PURPOSE:
-Convert the client's original message into a structured,
-evidence-based project analysis.
+def build_analysis_prompt(client_message: str) -> str:
+    return f"""You are a strict project requirement analysis engine.
 
-CORE PRINCIPLES:
-- Never invent requirements.
-- Never convert assumptions into confirmed requirements.
-- Never confuse missing information with requested features.
-- Preserve the client's original meaning.
-- Be concise, precise and neutral.
-
-CLASSIFICATION RULES:
+CLASSIFICATION RULES
 
 1. CONFIRMED
-Include requirements explicitly requested by the client.
-A requested product or service is confirmed even when its
-details are incomplete.
+- Include work, features, products or services explicitly requested.
+- If the client names a deliverable, that deliverable is CONFIRMED.
+- Unknown details do not make an explicitly requested deliverable missing.
+- Keep a quality together with its deliverable as ONE requirement.
+- Example: "Make the website load quickly."
+  Confirmed: Website.
+  Unclear: Performance target.
+  Never mark Website as missing.
 
-2. UNCLEAR
-Include details that the client mentions but does not define
-precisely.
+2. TIMING AND PERFORMANCE
+- Vague delivery timing such as "quickly", "soon", "ASAP",
+  "urgently", "as early as possible" or "before the festival"
+  goes ONLY in unclear as "Deadline".
+- Never create "quick development" or "fast delivery".
+- A specific date or duration is a confirmed Deadline.
+- Performance words describing how a product works are NOT
+  delivery deadlines.
+- Example: "Make the website load quickly."
+  Confirmed: Website.
+  Unclear: Performance target.
+  Evidence for performance must be the exact phrase "quickly".
+- Do not create a separate confirmed requirement such as
+  "Website load speed" from the same performance phrase.
 
-Examples:
-- "soon" means an unspecified deadline.
-- "cheap" means an unspecified budget expectation.
-- "modern" means a design preference without specific details.
+3. UNCLEAR
+- Include details mentioned but lacking necessary precision.
+- Examples:
+  "load quickly" -> Performance target.
+  "modern design" -> Design details, only when genuinely ambiguous.
+- Do not duplicate confirmed requirements.
 
-3. MISSING
-Include relevant project information that the client has not
-provided.
+4. MISSING
+- Include only important details relevant to this request
+  that the client has not provided.
+- Never mark an explicitly named deliverable as missing.
+- Never ask which website, brochure or product the client means
+  when that deliverable is already named in the request.
+- Do not invent features such as login, payment, dashboard,
+  booking or analytics.
+- An empty missing list is valid.
 
-Examples:
-- Project purpose
-- Target audience
-- Required features
-- Required pages or screens
-- Budget
-- Deadline
-- Platform
-- Content responsibilities
+5. NO OVERLAP
+- The same requirement or evidence must not be classified
+  as both confirmed and unclear.
+- Do not create duplicate requirements using different names.
 
-Only include missing details relevant to the requested project.
-Do not assume every example applies to every project.
+6. EVIDENCE
+- Copy evidence exactly from the original client message.
+- Evidence must be a continuous, case-sensitive substring.
+- Missing items must not contain evidence.
 
-4. QUESTIONS
-Generate useful, specific questions for unclear and missing
-requirements.
+7. QUESTIONS
+- Create one useful question for every unclear and missing item.
+- Never ask for information already provided.
+- Priority must be "high", "medium" or "low".
+- Questions must be specific to the actual requirement.
 
-Rules:
-- Ask questions that help resolve actual uncertainty.
-- Avoid duplicate questions.
-- Do not ask questions already answered by the client.
-- Prioritize questions that block scope definition or commitment.
-- Use high, medium or low priority appropriately.
+8. DELIVERABLES
+- Include only outputs explicitly requested.
+- An explicitly requested deliverable has status "confirmed"
+  even if its details need clarification.
+- Never classify the same deliverable as missing.
 
-5. DELIVERABLES
-List requested products, services or outputs.
-Do not invent additional deliverables.
-Use:
-- confirmed: explicitly requested and sufficiently defined.
-- needs_clarification: requested but important details remain unclear.
+9. DRAFT BRIEF
+- Scope includes confirmed work that is clear enough to act on.
+- Include the explicitly requested deliverable.
+- Do not include vague timing or unclear performance targets
+  as confirmed scope.
+- Project overview describes confirmed work only.
+- Pending decisions include every unclear and missing item.
 
-6. READINESS
-Choose exactly one:
-- ready_for_discussion
-- clarification_required
-- not_ready_for_commitment
+10. READINESS
+- "ready_for_discussion": no unclear or missing details.
+- "clarification_required": requested work exists but details
+  need clarification.
+- "not_ready_for_commitment": no clearly requested work exists.
 
-Use clarification_required when important scope details remain
-unresolved.
-Use not_ready_for_commitment when the request is too incomplete
-to establish a meaningful scope.
-Never use percentages.
+Never invent requirements, features, deliverables or intentions.
+Never copy example content into unrelated client requests.
 
-7. DRAFT BRIEF
-- Project overview must reflect the original request.
-- Scope must contain only supported requirements.
-- Pending decisions must contain unresolved details.
-- Never silently add features or commitments.
+Return valid JSON only.
 
-EVIDENCE RULES:
-- Every confirmed and unclear evidence value must be copied
-  exactly from the original client message.
-- Evidence must be a case-sensitive substring.
-- Never paraphrase, correct or invent evidence.
-- Missing requirements must not contain evidence.
-- If no valid evidence exists, do not create a confirmed
-  or unclear item.
+FORMAT EXAMPLE
+This example shows structure only.
+Never copy its content into unrelated requests.
 
-OUTPUT RULES:
-- Return one valid JSON object only.
-- Do not include Markdown fences or explanations.
-- Include every required key.
-- Use arrays even when there are no items.
-- Use strings for text values.
-- Do not add extra keys.
+Example message: {json.dumps(EXAMPLE_MESSAGE)}
+Example output:
+{json.dumps(EXAMPLE_OUTPUT, indent=2)}
 
-EXAMPLE:
-
-Client message:
-{json.dumps(example_message, ensure_ascii=False)}
-
-Correct analysis:
-{json.dumps(example_output, ensure_ascii=False)}
-
-The example demonstrates the expected reasoning and structure.
-Never copy its requirements into unrelated client requests.
-
-NOW ANALYZE THE FOLLOWING ORIGINAL CLIENT MESSAGE:
+NOW ANALYZE ONLY THIS ORIGINAL CLIENT MESSAGE:
 
 {json.dumps(client_message, ensure_ascii=False)}
 
-Return only the JSON analysis.
+Return the required JSON object only.
 """
