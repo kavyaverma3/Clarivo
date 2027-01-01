@@ -61,7 +61,7 @@ function createWorkspace(fetch) {
   return { element, storage, clipboard: () => clipboardText };
 }
 
-function success(source) {
+function success(source, overrides = {}) {
   return {
     ok: true,
     json: async () => ({
@@ -74,6 +74,7 @@ function success(source) {
         deliverables: [],
         readiness: { status: "clarification_required", reason: "Check details." },
         draft_brief: { project_overview: "Website", scope: ["Website"], pending_decisions: [] },
+        ...overrides,
       },
     }),
   };
@@ -151,6 +152,37 @@ test("signing out cancels an in-flight analysis", async () => {
   assert.equal(signal.aborted, true);
   assert.equal(element("#loadingState").hidden, true);
   assert.equal(element("#results").hidden, true);
+});
+
+test("uses explicit bakery context for the overview, labels and default title", async () => {
+  const source = "Make a website for my bakery business with a menu.";
+  const { element, storage } = createWorkspace(async () => success(source, {
+    confirmed: [{ requirement: "Website", evidence: "website" }],
+    missing: [{ requirement: "Bakery business details", reason: "Further details are needed." }],
+    questions: [{ question: "What are the bakery business details?", priority: "high", related_requirement: "Bakery business details" }],
+    draft_brief: { project_overview: "Website", scope: ["Website"], pending_decisions: ["Bakery business details"] },
+  }));
+  element("#clientMessage").value = source;
+  await element("#analysisForm").emit("submit");
+  assert.equal(element("#briefOverview").value, "Website for a bakery business");
+  assert.equal(element("#briefPending").value, "Specific bakery details");
+  assert.equal(element("#missingList").children[0].children[0].textContent, "Specific bakery details");
+  assert.equal(element("#questionsList").children[0].children[1].children[0].textContent, "What are the specific bakery details?");
+  const saved = JSON.parse(storage.get("clarivo.projects"))[0];
+  assert.equal(saved.title, "Bakery Website");
+  assert.equal(saved.source, source);
+});
+
+test("keeps explicit titles and uses New Project without enough context", async () => {
+  const { element, storage } = createWorkspace(async () => success("Build a website."));
+  element("#clientMessage").value = "Build a website.";
+  await element("#analysisForm").emit("submit");
+  assert.equal(JSON.parse(storage.get("clarivo.projects"))[0].title, "New Project");
+  const named = createWorkspace(async () => success("Build a website."));
+  named.element("#clientMessage").value = "Build a website.";
+  named.element("#projectTitle").value = "My chosen title";
+  await named.element("#analysisForm").emit("submit");
+  assert.equal(JSON.parse(named.storage.get("clarivo.projects"))[0].title, "My chosen title");
 });
 
 test("copying the final brief includes edits and preserves the original request", async () => {

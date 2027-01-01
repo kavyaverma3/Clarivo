@@ -208,6 +208,64 @@
     };
   }
 
+  // Use only an explicit "product for ..." phrase from the client request.
+  function projectContext(source, analysis) {
+    const products = /\b(website|web site|mobile app|web app|landing page|brochure|brand identity|logo)\s+for\s+(my|our|the|a|an)\s+([a-z][a-z0-9'’-]*(?:\s+[a-z][a-z0-9'’-]*){0,4})/gi;
+    const stop = /^(with|and|or|that|which|to|by|in|on|so|as|who|please|soon|quickly|including|needs?|is|will|should)$/i;
+    for (const match of String(source || "").matchAll(products)) {
+      const product = match[1].toLowerCase().replace("web site", "website");
+      // When analysis exists, only use a product supported by a confirmed item.
+      if (analysis && !listOrEmpty(analysis.confirmed).some((item) =>
+        typeof item?.evidence === "string" && item.evidence.toLowerCase().includes(match[1].toLowerCase())
+      )) continue;
+      const words = match[3].trim().split(/\s+/);
+      const stopIndex = words.findIndex((word) => stop.test(word));
+      const context = (stopIndex < 0 ? words : words.slice(0, stopIndex)).join(" ");
+      if (!context) continue;
+      const article = /^(my|our)$/i.test(match[2]) ? (/^[aeiou]/i.test(context) ? "an" : "a") : match[2].toLowerCase();
+      const titleContext = context.replace(/\s+(business|company)$/i, "");
+      const generic = /^(business|company|project|team|client)$/i.test(titleContext);
+      const title = generic ? "" : titleContext.split(/\s+/).map((word) =>
+        word[0].toUpperCase() + word.slice(1).toLowerCase()
+      ).join(" ") + " " + product.split(" ").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+      return { product, overview: product[0].toUpperCase() + product.slice(1) + " for " + article + " " + context, title };
+    }
+    return null;
+  }
+
+  function projectTitle(title, source, analysis) {
+    const explicit = String(title || "").trim();
+    if (explicit && !/^untitled project$/i.test(explicit)) return explicit;
+    return projectContext(source, analysis)?.title || "New Project";
+  }
+
+  function contextualAnalysis(analysis, source) {
+    const context = projectContext(source, analysis);
+    const bakery = /\bbakery\b/i.test(source);
+    const oldLabel = /^bakery business details$/i;
+    const relabel = (value) => typeof value === "string" && bakery && oldLabel.test(value.trim())
+      ? "Specific bakery details" : value;
+    const brief = analysis.draft_brief;
+    const overview = brief.project_overview.split(";").map((part) => {
+      const trimmed = part.trim();
+      return context && trimmed.toLowerCase() === context.product ? part.replace(trimmed, context.overview) : part;
+    }).join(";");
+    return {
+      ...analysis,
+      missing: analysis.missing.map((item) => ({ ...item, requirement: relabel(item?.requirement) })),
+      questions: analysis.questions.map((item) => {
+        if (!item || !bakery) return item;
+        const related = relabel(item.related_requirement);
+        const question = typeof item.question === "string" && related !== item.related_requirement
+          ? item.question.replace(/bakery business details/gi, "specific bakery details")
+            .replace(/bakery business/gi, "bakery")
+          : item.question;
+        return { ...item, related_requirement: related, question };
+      }),
+      draft_brief: { ...brief, project_overview: overview, pending_decisions: brief.pending_decisions.map(relabel) },
+    };
+  }
+
   function setProjectMeta(meta = {}) {
     projectTitleField.value = meta.title || "";
     clientNameField.value = meta.client || "";
@@ -231,7 +289,7 @@
     const summaryMeta = document.querySelector("#resultsProjectMeta");
     if (!summaryTitle || !summaryMeta) return;
     const meta = currentProjectMeta();
-    summaryTitle.textContent = meta.title || "Untitled project";
+    summaryTitle.textContent = projectTitle(meta.title, messageField.value, lastAnalysisPayload?.analysis);
     const details = [meta.client, meta.deadline ? `Due ${formatDate(meta.deadline)}` : "", meta.budget].filter(Boolean);
     summaryMeta.textContent = details.join(" · ") || "Add client, target date, or budget details above.";
   }
@@ -254,10 +312,11 @@
       const button = document.createElement("button");
       button.className = "recent-project-open";
       button.type = "button";
-      button.setAttribute("aria-label", `Reopen ${project.title || "Untitled project"}`);
+      const title = projectTitle(project.title, project.source, project.payload?.analysis);
+      button.setAttribute("aria-label", "Reopen " + title);
       const copy = document.createElement("span");
       copy.className = "recent-project-copy";
-      copy.append(textNode("strong", "", project.title || "Untitled project"));
+      copy.append(textNode("strong", "", title));
       const updateDate = project.updatedAt ? new Date(project.updatedAt) : null;
       const dateLabel = updateDate && !Number.isNaN(updateDate.getTime()) ? new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(updateDate) : "";
       const clientLine = [project.client || "No client", project.payload ? "Reviewed" : "Draft", dateLabel].filter(Boolean).join(" · ");
@@ -484,7 +543,7 @@
     const deliverables = [...document.querySelectorAll("#deliverablesList .deliverable-item input")];
     const project = {
       id: activeProjectId,
-      title: meta.title || "Untitled project",
+      title: projectTitle(meta.title, lastAnalysisSource, lastAnalysisPayload.analysis),
       client: meta.client,
       deadline: meta.deadline,
       budget: meta.budget,
@@ -524,7 +583,7 @@
     const project = {
       id: activeProjectId,
       ...meta,
-      title: meta.title || "Untitled project",
+      title: projectTitle(meta.title, source, hasCurrentAnalysis ? lastAnalysisPayload.analysis : undefined),
       source,
       payload: hasCurrentAnalysis ? lastAnalysisPayload : null,
       draft: hasCurrentAnalysis ? {
@@ -559,6 +618,7 @@
     setProjectMeta(project);
     messageField.value = project.source || "";
     updateCharacterCount();
+    updateProjectSummary();
     errorState.hidden = true;
     validationMessage.hidden = true;
     document.querySelector("#projectSaveFeedback").textContent = "";
@@ -584,7 +644,7 @@
   }
 
   function renderResults(payload, source, { scroll = true } = {}) {
-    const analysis = payload?.analysis;
+    let analysis = payload?.analysis;
     if (!analysis || typeof analysis !== "object") {
       throw new Error("The API response is missing the analysis object described in the contract.");
     }
@@ -620,7 +680,8 @@
       }
     }
 
-    lastAnalysisPayload = payload;
+    analysis = contextualAnalysis(analysis, source);
+    lastAnalysisPayload = { ...payload, analysis };
     lastAnalysisSource = source;
     document.querySelector("#sourceMessage").textContent = source;
     document.querySelector("#sourceEvidenceFeedback").textContent = "";
@@ -664,7 +725,7 @@
       "CLARIVO — PROJECT BRIEF",
       "",
       "PROJECT DETAILS",
-      `Project: ${meta.title || "Not specified"}`,
+      `Project: ${projectTitle(meta.title, lastAnalysisSource, lastAnalysisPayload?.analysis)}`,
       `Client: ${meta.client || "Not specified"}`,
       `Target date: ${formatDate(meta.deadline) || "Not specified"}`,
       `Budget estimate: ${meta.budget || "Not specified"}`,
@@ -818,6 +879,7 @@
       validationMessage.textContent = "The client message changed. Analyze it again to refresh the review.";
       validationMessage.hidden = false;
     }
+    updateProjectSummary();
   });
 
   document.querySelector("#loadExample").addEventListener("click", () => {
