@@ -1497,3 +1497,34 @@ button, input, select, textarea { font-family: var(--font-ui); }
 :root[data-theme="paper-white"] .next-action-card div > p:last-child { color: #596172; }
 :root[data-theme="paper-white"] .guide-footer { border: 0; border-top: 1px solid var(--line); border-radius: 0; color: #596172; background: transparent; }
 :root[data-theme="paper-white"] .guide-footer .tiny-glow { background: var(--cyan); box-shadow: none; }
+
+/* Keep all workspace destinations visible and usable on small screens. */
+@media (max-width: 620px) {
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px 8px;
+  }
+  .sidebar .sidebar-brand { align-self: flex-start; margin: 0; }
+  .sidebar .sidebar-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+  }
+  .sidebar-navigation .side-nav-link {
+    min-height: 44px;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+    font-size: 12px;
+  }
+  .sidebar-navigation .side-nav-icon { flex: 0 0 auto; }
+  .page-shell, #analysisForm, #results { scroll-margin-top: 125px; }
+}
+@media (max-width: 420px) {
+  .sidebar-navigation .side-nav-link { flex-direction: column; gap: 2px; min-height: 50px; }
+  .page-shell, #analysisForm, #results { scroll-margin-top: 135px; }
+}

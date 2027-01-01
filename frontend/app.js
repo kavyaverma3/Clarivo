@@ -49,6 +49,10 @@
   let lastAnalysisPayload = null;
   let activeProjectId = null;
 
+  function scrollBehavior() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
   const store = {
     read(key, fallback = "") {
       try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -89,7 +93,7 @@
     });
     document.querySelector("#breadcrumbCurrent").textContent = pageTitles[selected];
     document.title = `Clarivo — ${pageTitles[selected]}`;
-    if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (scroll) window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }
 
   function cancelAnalysis() {
@@ -289,7 +293,7 @@
     document.querySelector("#errorTitle").textContent = title;
     errorMessage.textContent = message;
     errorState.hidden = false;
-    errorState.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    errorState.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }
 
   function listOrEmpty(value) {
@@ -364,7 +368,7 @@
     );
     document.querySelector(".source-accordion").open = true;
     feedback.textContent = "Evidence highlighted in the original request.";
-    sourceMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+    sourceMessage.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     highlight.focus({ preventScroll: true });
   }
 
@@ -576,7 +580,7 @@
     document.querySelector("#copyFeedback").textContent = "";
     document.querySelector("#questionsFeedback").textContent = "";
     showAppPage("analysis", { scroll: false });
-    document.querySelector(project.payload ? "#results" : "#analysisForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(project.payload ? "#results" : "#analysisForm").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }
 
   function renderResults(payload, source, { scroll = true } = {}) {
@@ -644,7 +648,10 @@
     updateProjectSummary();
 
     results.hidden = false;
-    if (scroll) results.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scroll) {
+      document.querySelector("#resultsTitle").focus({ preventScroll: true });
+      results.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    }
   }
 
   function splitLines(value) {
@@ -723,11 +730,14 @@
     if (!originalMessage.trim()) {
       validationMessage.textContent = "Paste the client’s message before asking Jelly to review it.";
       validationMessage.hidden = false;
+      messageField.setAttribute("aria-invalid", "true");
       messageField.focus();
       return;
     }
 
     validationMessage.hidden = true;
+    validationMessage.textContent = "";
+    messageField.removeAttribute("aria-invalid");
     errorState.hidden = true;
     results.hidden = true;
     document.body.classList.add("is-analyzing");
@@ -794,6 +804,8 @@
   messageField.addEventListener("input", () => {
     updateCharacterCount();
     validationMessage.hidden = true;
+    validationMessage.textContent = "";
+    messageField.removeAttribute("aria-invalid");
     if (lastAnalysisPayload && messageField.value !== lastAnalysisSource) {
       lastAnalysisPayload = null;
       lastAnalysisSource = "";
