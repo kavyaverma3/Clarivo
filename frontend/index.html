@@ -141,7 +141,7 @@
             <label class="field-label" for="clientMessage">Drop the client message</label>
             <label class="template-picker"><span>Need a starting point?</span><select class="text-input" id="requestTemplate"><option value="">Pick a template…</option><option value="website">Website project</option><option value="branding">Brand identity</option><option value="writing">Writing project</option><option value="social">Social campaign</option></select></label>
           </div>
-          <textarea id="clientMessage" name="client_message" rows="8" placeholder="Paste their message here…" spellcheck="true" required></textarea>
+          <textarea id="clientMessage" name="client_message" rows="8" placeholder="Paste their message here…" spellcheck="true" aria-describedby="validationMessage" required></textarea>
           <div class="input-meta">
             <div class="request-shortcuts"><button class="text-button" id="loadExample" type="button">Need inspo? Try a sample <span aria-hidden="true">↗</span></button><button class="text-button" id="saveProjectDraftButton" type="button">Save this draft <span aria-hidden="true">↓</span></button></div>
             <span id="characterCount" class="character-count">0 characters</span>
@@ -178,7 +178,7 @@
       <section class="results-section" id="results" aria-labelledby="resultsTitle" hidden>
         <div class="project-summary-bar"><div><p class="eyebrow small-eyebrow">CURRENT PROJECT</p><h2 id="resultsProjectTitle">Untitled project</h2><p id="resultsProjectMeta">Client details can be added above.</p></div><span class="saved-indicator" id="savedIndicator"><span class="status-light" aria-hidden="true"></span> Saved in this browser</span></div>
         <div class="results-heading">
-          <div><p class="eyebrow small-eyebrow">02 <span>/</span> ANALYSIS</p><h2 id="resultsTitle">Your request, made clearer</h2></div>
+          <div><p class="eyebrow small-eyebrow">02 <span>/</span> ANALYSIS</p><h2 id="resultsTitle" tabindex="-1">Your request, made clearer</h2></div>
           <div class="readiness-card" id="readinessCard" data-status="">
             <span class="readiness-orb" aria-hidden="true"></span>
             <div><p class="readiness-caption">PROJECT READINESS</p><strong id="readinessStatus">—</strong><p id="readinessReason"></p></div>

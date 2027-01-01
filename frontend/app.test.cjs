@@ -51,12 +51,14 @@ function createWorkspace(fetch) {
     matchMedia: () => ({ matches: false }),
     scrollTo() {},
   };
+  let clipboardText = "";
+  const navigator = { clipboard: { writeText: async (text) => { clipboardText = text; } } };
   const context = {
-    document, window, localStorage, sessionStorage: localStorage, fetch,
+    document, window, navigator, localStorage, sessionStorage: localStorage, fetch,
     AbortController, Intl, console,
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "app.js"), "utf8"), context);
-  return { element, storage };
+  return { element, storage, clipboard: () => clipboardText };
 }
 
 function success(source, overrides = {}) {
@@ -181,4 +183,19 @@ test("keeps explicit titles and uses New Project without enough context", async 
   named.element("#projectTitle").value = "My chosen title";
   await named.element("#analysisForm").emit("submit");
   assert.equal(JSON.parse(named.storage.get("clarivo.projects"))[0].title, "My chosen title");
+});
+
+test("copying the final brief includes edits and preserves the original request", async () => {
+  const source = "  Website please.\n";
+  const { element, clipboard } = createWorkspace(async () => success(source));
+  element("#clientMessage").value = source;
+  await element("#analysisForm").emit("submit");
+  element("#briefOverview").value = "Edited overview";
+  element("#briefScope").value = "Edited scope";
+  element("#briefPending").value = "Confirm deadline";
+  await element("#copyBriefButton").emit("click");
+  assert.match(clipboard(), /Edited overview/);
+  assert.match(clipboard(), /Edited scope/);
+  assert.match(clipboard(), /Confirm deadline/);
+  assert.ok(clipboard().endsWith(source));
 });
